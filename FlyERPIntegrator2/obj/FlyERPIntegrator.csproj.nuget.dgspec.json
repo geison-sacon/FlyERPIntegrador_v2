@@ -1,17 +1,17 @@
 {
   "format": 1,
   "restore": {
-    "c:\\Users\\geiso\\Desktop\\Projetos\\FlyERPIntegrador_v2\\FlyERPIntegrator2\\FlyERPIntegrator.csproj": {}
+    "C:\\Users\\geiso\\Desktop\\Projetos\\FlyERPIntegrador_v2\\FlyERPIntegrator2\\FlyERPIntegrator.csproj": {}
   },
   "projects": {
-    "c:\\Users\\geiso\\Desktop\\Projetos\\FlyERPIntegrador_v2\\FlyERPIntegrator2\\FlyERPIntegrator.csproj": {
+    "C:\\Users\\geiso\\Desktop\\Projetos\\FlyERPIntegrador_v2\\FlyERPIntegrator2\\FlyERPIntegrator.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "c:\\Users\\geiso\\Desktop\\Projetos\\FlyERPIntegrador_v2\\FlyERPIntegrator2\\FlyERPIntegrator.csproj",
+        "projectUniqueName": "C:\\Users\\geiso\\Desktop\\Projetos\\FlyERPIntegrador_v2\\FlyERPIntegrator2\\FlyERPIntegrator.csproj",
         "projectName": "FlyERPIntegrador",
-        "projectPath": "c:\\Users\\geiso\\Desktop\\Projetos\\FlyERPIntegrador_v2\\FlyERPIntegrator2\\FlyERPIntegrator.csproj",
+        "projectPath": "C:\\Users\\geiso\\Desktop\\Projetos\\FlyERPIntegrador_v2\\FlyERPIntegrator2\\FlyERPIntegrator.csproj",
         "packagesPath": "C:\\Users\\geiso\\.nuget\\packages\\",
-        "outputPath": "c:\\Users\\geiso\\Desktop\\Projetos\\FlyERPIntegrador_v2\\FlyERPIntegrator2\\obj\\",
+        "outputPath": "C:\\Users\\geiso\\Desktop\\Projetos\\FlyERPIntegrador_v2\\FlyERPIntegrator2\\obj\\",
         "projectStyle": "PackageReference",
         "configFilePaths": [
           "C:\\Users\\geiso\\AppData\\Roaming\\NuGet\\NuGet.Config"
