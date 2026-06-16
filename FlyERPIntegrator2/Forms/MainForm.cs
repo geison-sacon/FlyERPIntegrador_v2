@@ -1,3 +1,4 @@
+using System.Data;
 using FlyERPIntegrador.Models;
 using FlyERPIntegrador.Services;
 
@@ -12,6 +13,8 @@ namespace FlyERPIntegrador.Forms
         private CancellationTokenSource? _cts;
         private int _countOk = 0;
         private int _countErro = 0;
+        private int _referenciaBusca = 0;
+        private int _referenciaBuscaContrato = 0;
 
         public MainForm()
         {
@@ -22,17 +25,24 @@ namespace FlyERPIntegrador.Forms
         // ── Eventos ──────────────────────────────────────────────────────────
         private void WireEvents()
         {
-            btnTestar.Click += BtnTestar_Click;
             btnBrowse.Click += BtnBrowse_Click;
             btnTemplate.Click += BtnTemplate_Click;
             btnEnviar.Click += BtnEnviar_Click;
             btnCancelar.Click += (s, e) => _cts?.Cancel();
             btnExportLog.Click += BtnExportLog_Click;
-            btnLimparLog.Click += (s, e) => { rtbLog.Clear(); _resultados.Clear(); ResetContadores(); };
+            btnExportErros.Click += BtnExportErros_Click;
+            btnLimparLog.Click += (s, e) =>
+            {
+                rtbLog.Clear(); _resultados.Clear(); ResetContadores();
+                btnExportLog.Enabled = false;
+                btnExportErros.Enabled = false;
+            };
 
             tabTipo.SelectedIndexChanged += (s, e) =>
             {
                 _tipoAtual = tabTipo.SelectedTab?.Tag?.ToString() ?? "pessoas";
+                pnlPessoasOpcoes.Visible = _tipoAtual == "pessoas";
+                pnlContratosOpcoes.Visible = _tipoAtual == "contratos";
                 _csvPath = "";
                 txtArquivo.Text = "";
                 dgvPreview.DataSource = null;
@@ -40,31 +50,6 @@ namespace FlyERPIntegrador.Forms
                 progressBar.Value = 0;
                 ResetContadores();
             };
-        }
-
-        // ── Testar conexão ────────────────────────────────────────────────────
-        private async void BtnTestar_Click(object? sender, EventArgs e)
-        {
-            if (string.IsNullOrWhiteSpace(txtEmpresa.Text) || string.IsNullOrWhiteSpace(txtApiKey.Text))
-            {
-                SetStatus("Preencha a empresa e a API Key antes de testar.", false);
-                return;
-            }
-
-            btnTestar.Enabled = false;
-            btnTestar.Text = "Testando...";
-            _api.Configure(txtEmpresa.Text, txtApiKey.Text);
-
-            bool ok = await _api.TestarConexaoAsync();
-
-            SetStatus(ok
-                ? $"✔  Conexão com {txtEmpresa.Text}.flyerp.com.br estabelecida com sucesso."
-                : "✘  Não foi possível conectar. Verifique o nome da empresa e a API Key.", ok);
-
-            Log(ok ? "Conexão testada com sucesso." : "Falha na conexão com a API.", ok);
-
-            btnTestar.Enabled = true;
-            btnTestar.Text = "Testar Conexão";
         }
 
         // ── Abrir CSV ─────────────────────────────────────────────────────────
@@ -81,19 +66,10 @@ namespace FlyERPIntegrador.Forms
         {
             try
             {
-                object list = _tipoAtual switch
-                {
-                    "pessoas"        => CsvService.LerPessoas(_csvPath),
-                    "contratos"      => CsvService.LerContratos(_csvPath),
-                    "contas_pagar"   => CsvService.LerContasPagar(_csvPath),
-                    "contas_receber" => CsvService.LerContasReceber(_csvPath),
-                    _                => new List<object>()
-                };
-
-                dgvPreview.DataSource = list;
-                int count = (list as System.Collections.IList)?.Count ?? 0;
-                lblProgresso.Text = $"{count} registro(s) carregado(s) e prontos para envio.";
-                Log($"CSV carregado: {count} registro(s) de {_tipoAtual}.", true);
+                var rows = CsvService.LerCsv(_csvPath);
+                dgvPreview.DataSource = ParaDataTable(rows);
+                lblProgresso.Text = $"{rows.Count} registro(s) carregado(s) e prontos para envio.";
+                Log($"CSV carregado: {rows.Count} registro(s) de {_tipoAtual}.", true);
                 ResetContadores();
             }
             catch (Exception ex)
@@ -101,6 +77,20 @@ namespace FlyERPIntegrador.Forms
                 MessageBox.Show($"Erro ao ler o CSV:\n{ex.Message}", "Erro", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 Log($"Erro ao ler CSV: {ex.Message}", false);
             }
+        }
+
+        private static DataTable ParaDataTable(List<Dictionary<string, string>> rows)
+        {
+            var dt = new DataTable();
+            if (rows.Count == 0) return dt;
+            foreach (var k in rows[0].Keys) dt.Columns.Add(k);
+            foreach (var r in rows)
+            {
+                var row = dt.NewRow();
+                foreach (var kv in r) row[kv.Key] = kv.Value;
+                dt.Rows.Add(row);
+            }
+            return dt;
         }
 
         // ── Template ──────────────────────────────────────────────────────────
@@ -136,6 +126,8 @@ namespace FlyERPIntegrador.Forms
             _api.Configure(txtEmpresa.Text, txtApiKey.Text);
             _cts = new CancellationTokenSource();
             _resultados = new List<SendResult>();
+            _referenciaBusca = cmbReferenciaBusca.SelectedIndex;
+            _referenciaBuscaContrato = cmbReferenciaBuscaContrato.SelectedIndex;
             ResetContadores();
 
             SetBotoes(enviando: true);
@@ -147,7 +139,6 @@ namespace FlyERPIntegrador.Forms
 
             SetBotoes(enviando: false);
 
-            // Resumo final
             Log($"━━━ Concluído: {_countOk} OK  |  {_countErro} erro(s) ━━━", _countErro == 0);
 
             if (_countErro > 0)
@@ -158,50 +149,37 @@ namespace FlyERPIntegrador.Forms
 
             AtualizarGridResultados();
             btnExportLog.Enabled = _resultados.Count > 0;
+            btnExportErros.Enabled = _countErro > 0;
         }
 
         private async Task EnviarTodosAsync(CancellationToken ct)
         {
             try
             {
-                switch (_tipoAtual)
+                var rows = CsvService.LerCsv(_csvPath);
+
+                var endpoint = _tipoAtual switch
                 {
-                    case "pessoas":
-                        var pessoas = CsvService.LerPessoas(_csvPath);
-                        await EnviarListaAsync(pessoas, async (p, i) =>
-                        {
-                            var (ok, msg) = await _api.EnviarPessoaAsync(p);
-                            return new SendResult { Linha = i + 2, Sucesso = ok, Identificador = p.Nome, Mensagem = msg };
-                        }, ct);
-                        break;
+                    "pessoas"        => "/apis/CadastrarCliente",
+                    "contratos"      => "/apis/CadastrarContrato",
+                    "contas_pagar"   => "/apis/CadastrarContasAPagar",
+                    "contas_receber" => "/apis/CadastrarContasAReceber",
+                    _                => $"/{_tipoAtual}"
+                };
 
-                    case "contratos":
-                        var contratos = CsvService.LerContratos(_csvPath);
-                        await EnviarListaAsync(contratos, async (c, i) =>
-                        {
-                            var (ok, msg) = await _api.EnviarContratoAsync(c);
-                            return new SendResult { Linha = i + 2, Sucesso = ok, Identificador = c.Numero, Mensagem = msg };
-                        }, ct);
-                        break;
+                Dictionary<string, object?>? extras = _tipoAtual switch
+                {
+                    "pessoas"   => new() { ["referencia_busca"] = _referenciaBusca },
+                    "contratos" => new() { ["referencia_busca_cliente"] = _referenciaBuscaContrato },
+                    _           => null
+                };
 
-                    case "contas_pagar":
-                        var pagar = CsvService.LerContasPagar(_csvPath);
-                        await EnviarListaAsync(pagar, async (c, i) =>
-                        {
-                            var (ok, msg) = await _api.EnviarContaPagarAsync(c);
-                            return new SendResult { Linha = i + 2, Sucesso = ok, Identificador = c.Descricao, Mensagem = msg };
-                        }, ct);
-                        break;
-
-                    case "contas_receber":
-                        var receber = CsvService.LerContasReceber(_csvPath);
-                        await EnviarListaAsync(receber, async (c, i) =>
-                        {
-                            var (ok, msg) = await _api.EnviarContaReceberAsync(c);
-                            return new SendResult { Linha = i + 2, Sucesso = ok, Identificador = c.Descricao, Mensagem = msg };
-                        }, ct);
-                        break;
-                }
+                await EnviarListaAsync(rows, async (row, i) =>
+                {
+                    var (ok, msg) = await _api.EnviarAsync(endpoint, row, extras);
+                    var id = row.Values.FirstOrDefault(v => !string.IsNullOrEmpty(v)) ?? $"linha {i + 2}";
+                    return new SendResult { Linha = i + 2, Sucesso = ok, Identificador = id, Mensagem = msg, DadosOriginais = row };
+                }, ct);
             }
             catch (OperationCanceledException)
             {
@@ -221,7 +199,8 @@ namespace FlyERPIntegrador.Forms
 
                 if (result.Sucesso) _countOk++; else _countErro++;
 
-                Log($"{(result.Sucesso ? "✔" : "✘")}  Linha {result.Linha}: {result.Identificador} — {result.Mensagem}", result.Sucesso);
+                if (!result.Sucesso)
+                    Log($"✘  Linha {result.Linha}: {result.Identificador} — {result.Mensagem}", false);
 
                 Invoke(() =>
                 {
@@ -306,7 +285,6 @@ namespace FlyERPIntegrador.Forms
             btnEnviar.Enabled = !enviando;
             btnCancelar.Enabled = enviando;
             btnBrowse.Enabled = !enviando;
-            btnTestar.Enabled = !enviando;
             tabTipo.Enabled = !enviando;
         }
 
@@ -322,6 +300,19 @@ namespace FlyERPIntegrador.Forms
             if (dlg.ShowDialog() != DialogResult.OK) return;
             CsvService.ExportarLog(dlg.FileName, _resultados);
             Log($"Log exportado: {dlg.FileName}", true);
+        }
+
+        private void BtnExportErros_Click(object? sender, EventArgs e)
+        {
+            using var dlg = new SaveFileDialog
+            {
+                Filter = "CSV|*.csv",
+                FileName = $"erros_flyerp_{DateTime.Now:yyyyMMdd_HHmmss}.csv",
+                Title = "Exportar erros"
+            };
+            if (dlg.ShowDialog() != DialogResult.OK) return;
+            CsvService.ExportarErros(dlg.FileName, _resultados);
+            Log($"CSV de erros exportado: {dlg.FileName}", true);
         }
     }
 }

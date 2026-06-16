@@ -25,7 +25,6 @@ namespace FlyERPIntegrador.Forms
             lblDomain        = new Label();
             lblApiKey        = new Label();
             txtApiKey        = new TextBox();
-            btnTestar        = new Button();
             lblStatus        = new Label();
 
             tabTipo          = new TabControl();
@@ -33,6 +32,14 @@ namespace FlyERPIntegrador.Forms
             tabContratos     = new TabPage();
             tabContasPagar   = new TabPage();
             tabContasReceber = new TabPage();
+
+            pnlPessoasOpcoes   = new Panel();
+            lblReferenciaBusca = new Label();
+            cmbReferenciaBusca = new ComboBox();
+
+            pnlContratosOpcoes          = new Panel();
+            lblReferenciaBuscaContrato  = new Label();
+            cmbReferenciaBuscaContrato  = new ComboBox();
 
             pnlArquivo       = new Panel();
             lblArquivoTitulo = new Label();
@@ -51,6 +58,7 @@ namespace FlyERPIntegrador.Forms
             btnEnviar        = new Button();
             btnCancelar      = new Button();
             btnExportLog     = new Button();
+            btnExportErros   = new Button();
             btnLimparLog     = new Button();
 
             tabResultados    = new TabControl();
@@ -63,6 +71,8 @@ namespace FlyERPIntegrador.Forms
             tabPageLog       = new TabPage();
             rtbLog           = new RichTextBox();
 
+            pnlContratosOpcoes.SuspendLayout();
+            pnlPessoasOpcoes.SuspendLayout();
             pnlHeader.SuspendLayout();
             pnlConfig.SuspendLayout();
             tabTipo.SuspendLayout();
@@ -105,7 +115,6 @@ namespace FlyERPIntegrador.Forms
             pnlConfig.Controls.Add(lblDomain);
             pnlConfig.Controls.Add(lblApiKey);
             pnlConfig.Controls.Add(txtApiKey);
-            pnlConfig.Controls.Add(btnTestar);
             pnlConfig.Controls.Add(lblStatus);
             pnlConfig.Dock = DockStyle.Top;
             pnlConfig.Height = 76;
@@ -120,7 +129,7 @@ namespace FlyERPIntegrador.Forms
             txtEmpresa.Font = new Font("Segoe UI", 9F);
             txtEmpresa.Location = new Point(76, 9);
             txtEmpresa.Size = new Size(170, 23);
-            txtEmpresa.PlaceholderText = "ex: bsbtech";
+            txtEmpresa.PlaceholderText = "Nome domínio";
 
             lblDomain.AutoSize = true;
             lblDomain.Font = new Font("Segoe UI", 9F);
@@ -136,19 +145,8 @@ namespace FlyERPIntegrador.Forms
 
             txtApiKey.Font = new Font("Segoe UI", 9F);
             txtApiKey.Location = new Point(430, 9);
-            txtApiKey.PasswordChar = '●';
             txtApiKey.Size = new Size(340, 23);
             txtApiKey.PlaceholderText = "Cole sua chave de API aqui";
-
-            btnTestar.BackColor = Color.FromArgb(46, 125, 50);
-            btnTestar.FlatStyle = FlatStyle.Flat;
-            btnTestar.FlatAppearance.BorderSize = 0;
-            btnTestar.Font = new Font("Segoe UI", 9F);
-            btnTestar.ForeColor = Color.White;
-            btnTestar.Location = new Point(782, 7);
-            btnTestar.Size = new Size(150, 28);
-            btnTestar.Text = "Testar Conexão";
-            btnTestar.Cursor = Cursors.Hand;
 
             lblStatus.AutoSize = false;
             lblStatus.Font = new Font("Segoe UI", 8.5F);
@@ -219,6 +217,61 @@ namespace FlyERPIntegrador.Forms
             btnTemplate.Text = "⬇  Baixar Template";
             btnTemplate.Cursor = Cursors.Hand;
 
+            // ── pnlContratosOpcoes ────────────────────────────────────────────
+            pnlContratosOpcoes.BackColor = Color.FromArgb(232, 248, 240);
+            pnlContratosOpcoes.Controls.Add(lblReferenciaBuscaContrato);
+            pnlContratosOpcoes.Controls.Add(cmbReferenciaBuscaContrato);
+            pnlContratosOpcoes.Dock = DockStyle.Top;
+            pnlContratosOpcoes.Height = 38;
+            pnlContratosOpcoes.Padding = new Padding(8, 6, 8, 6);
+            pnlContratosOpcoes.Visible = false;
+
+            lblReferenciaBuscaContrato.AutoSize = true;
+            lblReferenciaBuscaContrato.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+            lblReferenciaBuscaContrato.ForeColor = Color.FromArgb(60, 60, 60);
+            lblReferenciaBuscaContrato.Location = new Point(8, 11);
+            lblReferenciaBuscaContrato.Text = "Referência de busca:";
+
+            cmbReferenciaBuscaContrato.DropDownStyle = ComboBoxStyle.DropDownList;
+            cmbReferenciaBuscaContrato.Font = new Font("Segoe UI", 9F);
+            cmbReferenciaBuscaContrato.Location = new Point(152, 7);
+            cmbReferenciaBuscaContrato.Size = new Size(290, 23);
+            cmbReferenciaBuscaContrato.Cursor = Cursors.Hand;
+            cmbReferenciaBuscaContrato.Items.AddRange(new object[]
+            {
+                "0 - CPF/CNPJ",
+                "1 - ID de Importação Pessoa"
+            });
+            cmbReferenciaBuscaContrato.SelectedIndex = 0;
+
+            // ── pnlPessoasOpcoes ──────────────────────────────────────────────
+            pnlPessoasOpcoes.BackColor = Color.FromArgb(232, 240, 254);
+            pnlPessoasOpcoes.Controls.Add(lblReferenciaBusca);
+            pnlPessoasOpcoes.Controls.Add(cmbReferenciaBusca);
+            pnlPessoasOpcoes.Dock = DockStyle.Top;
+            pnlPessoasOpcoes.Height = 38;
+            pnlPessoasOpcoes.Padding = new Padding(8, 6, 8, 6);
+
+            lblReferenciaBusca.AutoSize = true;
+            lblReferenciaBusca.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+            lblReferenciaBusca.ForeColor = Color.FromArgb(60, 60, 60);
+            lblReferenciaBusca.Location = new Point(8, 11);
+            lblReferenciaBusca.Text = "Referência de busca:";
+
+            cmbReferenciaBusca.DropDownStyle = ComboBoxStyle.DropDownList;
+            cmbReferenciaBusca.Font = new Font("Segoe UI", 9F);
+            cmbReferenciaBusca.Location = new Point(152, 7);
+            cmbReferenciaBusca.Size = new Size(290, 23);
+            cmbReferenciaBusca.Cursor = Cursors.Hand;
+            cmbReferenciaBusca.Items.AddRange(new object[]
+            {
+                "0 - CPF ou CNPJ",
+                "1 - Razão Social",
+                "2 - Email",
+                "3 - ID de Importação"
+            });
+            cmbReferenciaBusca.SelectedIndex = 0;
+
             // ── pnlContadores ─────────────────────────────────────────────────
             pnlContadores.BackColor = Color.White;
             pnlContadores.Controls.Add(lblCountOk);
@@ -257,6 +310,7 @@ namespace FlyERPIntegrador.Forms
             pnlBotoes.Controls.Add(btnEnviar);
             pnlBotoes.Controls.Add(btnCancelar);
             pnlBotoes.Controls.Add(btnExportLog);
+            pnlBotoes.Controls.Add(btnExportErros);
             pnlBotoes.Controls.Add(btnLimparLog);
             pnlBotoes.Dock = DockStyle.Top;
             pnlBotoes.Height = 42;
@@ -294,12 +348,23 @@ namespace FlyERPIntegrador.Forms
             btnExportLog.Text = "📋  Exportar Log";
             btnExportLog.Cursor = Cursors.Hand;
 
+            btnExportErros.BackColor = Color.FromArgb(183, 28, 28);
+            btnExportErros.Enabled = false;
+            btnExportErros.FlatStyle = FlatStyle.Flat;
+            btnExportErros.FlatAppearance.BorderSize = 0;
+            btnExportErros.Font = new Font("Segoe UI", 9F);
+            btnExportErros.ForeColor = Color.White;
+            btnExportErros.Location = new Point(512, 7);
+            btnExportErros.Size = new Size(160, 28);
+            btnExportErros.Text = "⚠  Exportar Erros CSV";
+            btnExportErros.Cursor = Cursors.Hand;
+
             btnLimparLog.BackColor = Color.FromArgb(69, 90, 100);
             btnLimparLog.FlatStyle = FlatStyle.Flat;
             btnLimparLog.FlatAppearance.BorderSize = 0;
             btnLimparLog.Font = new Font("Segoe UI", 9F);
             btnLimparLog.ForeColor = Color.White;
-            btnLimparLog.Location = new Point(512, 7);
+            btnLimparLog.Location = new Point(680, 7);
             btnLimparLog.Size = new Size(130, 28);
             btnLimparLog.Text = "🗑  Limpar Log";
             btnLimparLog.Cursor = Cursors.Hand;
@@ -366,11 +431,17 @@ namespace FlyERPIntegrador.Forms
             Controls.Add(lblProgresso);
             Controls.Add(progressBar);
             Controls.Add(pnlContadores);
+            Controls.Add(pnlContratosOpcoes);
+            Controls.Add(pnlPessoasOpcoes);
             Controls.Add(pnlArquivo);
             Controls.Add(tabTipo);
             Controls.Add(pnlConfig);
             Controls.Add(pnlHeader);
 
+            pnlContratosOpcoes.ResumeLayout(false);
+            pnlContratosOpcoes.PerformLayout();
+            pnlPessoasOpcoes.ResumeLayout(false);
+            pnlPessoasOpcoes.PerformLayout();
             pnlHeader.ResumeLayout(false);
             pnlHeader.PerformLayout();
             pnlConfig.ResumeLayout(false);
@@ -425,7 +496,6 @@ namespace FlyERPIntegrador.Forms
         private Label lblDomain = null!;
         private Label lblApiKey = null!;
         private TextBox txtApiKey = null!;
-        private Button btnTestar = null!;
         private Label lblStatus = null!;
 
         private TabControl tabTipo = null!;
@@ -433,6 +503,14 @@ namespace FlyERPIntegrador.Forms
         private TabPage tabContratos = null!;
         private TabPage tabContasPagar = null!;
         private TabPage tabContasReceber = null!;
+
+        private Panel pnlPessoasOpcoes = null!;
+        private Label lblReferenciaBusca = null!;
+        private ComboBox cmbReferenciaBusca = null!;
+
+        private Panel pnlContratosOpcoes = null!;
+        private Label lblReferenciaBuscaContrato = null!;
+        private ComboBox cmbReferenciaBuscaContrato = null!;
 
         private Panel pnlArquivo = null!;
         private Label lblArquivoTitulo = null!;
@@ -451,6 +529,7 @@ namespace FlyERPIntegrador.Forms
         private Button btnEnviar = null!;
         private Button btnCancelar = null!;
         private Button btnExportLog = null!;
+        private Button btnExportErros = null!;
         private Button btnLimparLog = null!;
 
         private TabControl tabResultados = null!;

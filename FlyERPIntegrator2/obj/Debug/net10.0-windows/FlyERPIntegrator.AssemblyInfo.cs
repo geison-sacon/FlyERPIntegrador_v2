@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("FlyERPIntegrador")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+5c462332db9c6426fd02e6703db2618bd79b98ce")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+fb31c9d8c8584b31489e205a3afc5e85dfb6887b")]
 [assembly: System.Reflection.AssemblyProductAttribute("FlyERPIntegrador")]
 [assembly: System.Reflection.AssemblyTitleAttribute("FlyERPIntegrador")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]
